@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PARK — Results Dashboard</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+  <link rel="stylesheet" href="/static/css/chat_pdf.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.0/plotly.min.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="nav-logo"></span>
+      <span class="nav-title">PARK</span>
+      <span class="nav-sub">Parkinson's Monitoring System</span>
+    </div>
+    <a href="/" class="btn btn-outline">← New Assessment</a>
+  </nav>
+
+  <!-- Patient header bar -->
+  <div class="patient-bar" id="patientBar">
+    <div class="patient-info">
+      <span class="pi-label">Patient:</span>
+      <strong id="patName">—</strong>
+      &nbsp;|&nbsp; <span id="patAge">—</span>, <span id="patSex">—</span>
+      &nbsp;|&nbsp; Duration: <span id="patDur">—</span> yr
+      &nbsp;|&nbsp; Medication: <span id="patMed">—</span>
+    </div>
+    <div id="riskBadge" class="risk-badge">—</div>
+  </div>
+
+  <!-- ── Top Summary Cards ──────────────────────────────────────────── -->
+  <div class="summary-cards">
+    <div class="s-card">
+      <div class="s-label">Motor UPDRS</div>
+      <div class="s-value" id="motorVal">—</div>
+      <div class="s-sub">/ 56</div>
+      <div class="s-bar"><div class="s-bar-fill" id="motorBar"></div></div>
+    </div>
+    <div class="s-card">
+      <div class="s-label">Total UPDRS</div>
+      <div class="s-value" id="totalVal">—</div>
+      <div class="s-sub">/ 108</div>
+      <div class="s-bar"><div class="s-bar-fill" id="totalBar"></div></div>
+    </div>
+    <div class="s-card">
+      <div class="s-label">Forecast (3 mo)</div>
+      <div class="s-value" id="f3Val">—</div>
+      <div class="s-sub">UPDRS</div>
+    </div>
+    <div class="s-card">
+      <div class="s-label">Forecast (12 mo)</div>
+      <div class="s-value" id="f12Val">—</div>
+      <div class="s-sub">UPDRS</div>
+    </div>
+  </div>
+
+  <!-- ── 3-Panel Chart Grid ──────────────────────────────────────────── -->
+  <div class="chart-grid">
+
+    <!-- Panel 1: Progression -->
+    <div class="chart-panel wide">
+      <div class="panel-header">
+        <span class="panel-icon"></span>
+        <span class="panel-title">Disease Progression Forecast</span>
+        <span class="panel-badge" id="riskPill">—</span>
+      </div>
+      <div id="progressionChart" class="chart-area"></div>
+    </div>
+
+    <!-- Panel 2: Modality Contributions -->
+    <div class="chart-panel">
+      <div class="panel-header">
+        <span class="panel-icon"></span>
+        <span class="panel-title">Biomarker Contribution</span>
+      </div>
+      <div id="contributionChart" class="chart-area"></div>
+    </div>
+
+    <!-- Panel 3: Risk Distribution -->
+    <div class="chart-panel">
+      <div class="panel-header">
+        <span class="panel-icon"></span>
+        <span class="panel-title">Risk Classification</span>
+      </div>
+      <div id="riskChart" class="chart-area"></div>
+    </div>
+
+    <!-- Panel 4: Voice features -->
+    <div class="chart-panel">
+      <div class="panel-header">
+        <span class="panel-icon"></span>
+        <span class="panel-title">Voice Feature Importance</span>
+      </div>
+      <div id="voiceChart" class="chart-area"></div>
+    </div>
+
+    <!-- Panel 5: Gait features -->
+    <div class="chart-panel">
+      <div class="panel-header">
+        <span class="panel-icon"></span>
+        <span class="panel-title">Gait Feature Importance</span>
+      </div>
+      <div id="gaitChart" class="chart-area"></div>
+    </div>
+
+    <!-- Panel 6: Handwriting features -->
+    <div class="chart-panel">
+      <div class="panel-header">
+        <span class="panel-icon"></span>
+        <span class="panel-title">Handwriting Feature Importance</span>
+      </div>
+      <div id="hwChart" class="chart-area"></div>
+    </div>
+  </div>
+
+  <!-- ── Clinical Report ────────────────────────────────────────────── -->
+  <div class="report-section">
+    <div class="report-header">
+      <span class="report-icon"></span>
+      <span class="report-title">AI-Generated Clinical Recommendations</span>
+      <span class="report-badge">Gemini AI</span>
+    </div>
+    <div class="report-body" id="reportText">Loading report...</div>
+  </div>
+
+  <footer class="footer">
+    PARK — Parkinson's AI Monitoring System &nbsp;|&nbsp; For research use only
+  </footer>
+
+  <script src="/static/js/dashboard.js"></script>
+  <script src="/static/js/chat_pdf.js"></script>
+</body>
+</html>

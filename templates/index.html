@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PARK — Parkinson's Monitoring System</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="nav-logo"></span>
+      <span class="nav-title">PARK</span>
+      <span class="nav-sub">Parkinson's Monitoring System</span>
+    </div>
+    <a href="/dashboard" class="btn btn-outline">Dashboard</a>
+  </nav>
+
+  <main class="hero">
+    <div class="hero-text">
+      <h1>Multi-Modal Parkinson's<br/><span class="gradient-text">Disease Assessment</span></h1>
+      <p class="hero-desc">
+        Upload voice, gait, and handwriting data to receive an AI-powered UPDRS score,
+        12-month progression forecast, and clinical recommendations.
+      </p>
+      <div class="modality-pills">
+        <span class="pill voice">Voice Analysis</span>
+        <span class="pill gait">Gait Analysis</span>
+        <span class="pill hand">Handwriting</span>
+        <span class="pill ai">AI Report</span>
+      </div>
+    </div>
+
+    <form id="uploadForm" class="upload-card" enctype="multipart/form-data">
+      <!-- ── Patient Info ─────────────────────────────────────────── -->
+      <div class="form-section">
+        <h2 class="section-title"><span class="step">1</span> Patient Information</h2>
+        <div class="form-grid">
+          <div class="form-group" style="grid-column: span 2;">
+            <label>Patient Name / ID</label>
+            <input type="text" name="patient_name" placeholder="e.g. John Smith or P-00142"/>
+          </div>
+          <div class="form-group" style="grid-column: span 2;">
+            <label>Referring Neurologist / Doctor</label>
+            <input type="text" name="doctor_name" placeholder="e.g. Dr. Priya Sharma, MD"/>
+          </div>
+          <div class="form-group">
+            <label>Age (years)</label>
+            <input type="number" name="age" value="65" min="18" max="100"/>
+          </div>
+          <div class="form-group">
+            <label>Sex</label>
+            <select name="sex">
+              <option value="0">Male</option>
+              <option value="1">Female</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Disease Duration (years)</label>
+            <input type="number" name="disease_duration" value="5" min="0" max="30" step="0.5"/>
+          </div>
+          <div class="form-group">
+            <label>On Medication?</label>
+            <select name="on_medication">
+              <option value="1">Yes</option>
+              <option value="0">No</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Voice ─────────────────────────────────────────────────── -->
+      <div class="form-section">
+        <h2 class="section-title"><span class="step blue">2</span> Voice Recording</h2>
+        <div class="drop-zone" id="voiceDrop" data-input="voice_file" data-accept=".wav,.mp3,.ogg,.flac">
+          <div class="drop-icon"></div>
+          <div class="drop-label">Drop audio file or <span class="link">browse</span></div>
+          <div class="drop-hint">WAV, MP3, OGG — max 50 MB</div>
+          <input type="file" name="voice_file" accept=".wav,.mp3,.ogg,.flac" hidden/>
+        </div>
+        <div class="file-preview" id="voicePreview"></div>
+      </div>
+
+      <!-- ── Gait ──────────────────────────────────────────────────── -->
+      <div class="form-section">
+        <h2 class="section-title"><span class="step green">3</span> Gait Data</h2>
+        <div class="drop-zone" id="gaitDrop" data-input="gait_file" data-accept=".csv,.txt">
+          <div class="drop-icon"></div>
+          <div class="drop-label">Drop gait CSV/TXT or <span class="link">browse</span></div>
+          <div class="drop-hint">Columns: Time, L1–L8, R1–R8 (100 Hz sensor data)</div>
+          <input type="file" name="gait_file" accept=".csv,.txt" hidden/>
+        </div>
+        <div class="file-preview" id="gaitPreview"></div>
+      </div>
+
+      <!-- ── Handwriting ───────────────────────────────────────────── -->
+      <div class="form-section">
+        <h2 class="section-title"><span class="step orange">4</span> Spiral Drawing</h2>
+        <div class="drop-zone" id="spiralDrop" data-input="spiral_file" data-accept=".png,.jpg,.jpeg">
+          <div class="drop-icon"></div>
+          <div class="drop-label">Drop spiral image or <span class="link">browse</span></div>
+          <div class="drop-hint">PNG or JPG — Archimedes spiral drawing</div>
+          <input type="file" name="spiral_file" accept=".png,.jpg,.jpeg" hidden/>
+        </div>
+        <div class="file-preview" id="spiralPreview"></div>
+        <div id="spiralImgPreview" style="display:none;margin-top:8px;">
+          <img id="spiralThumb" style="max-height:120px;border-radius:8px;border:1px solid #ddd;"/>
+        </div>
+      </div>
+
+      <!-- ── Submit ────────────────────────────────────────────────── -->
+      <div class="submit-row">
+        <button type="submit" class="btn btn-primary btn-lg" id="analyzeBtn">
+          <span class="btn-icon"></span> Analyze Patient
+        </button>
+        <button type="button" class="btn btn-outline btn-lg" id="demoBtn">
+          <span class="btn-icon"></span> Run Demo
+        </button>
+      </div>
+
+      <div id="progressBar" class="progress-bar" style="display:none;">
+        <div class="progress-fill" id="progressFill"></div>
+        <div class="progress-label" id="progressLabel">Processing...</div>
+      </div>
+
+      <div id="errorMsg" class="error-msg" style="display:none;"></div>
+    </form>
+  </main>
+
+  <section class="features-strip">
+    <div class="feature-card">
+      <div class="feat-icon"></div>
+      <div class="feat-title">3-Modality Fusion</div>
+      <div class="feat-desc">Voice + Gait + Handwriting combined via multi-modal neural network</div>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon"></div>
+      <div class="feat-title">12-Month Forecast</div>
+      <div class="feat-desc">LSTM digital twin predicts future disease progression trajectory</div>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon"></div>
+      <div class="feat-title">SHAP Explainability</div>
+      <div class="feat-desc">See exactly which biomarker drives the UPDRS prediction</div>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon"></div>
+      <div class="feat-title">Gemini AI Report</div>
+      <div class="feat-desc">Personalised clinical recommendations generated by Gemini</div>
+    </div>
+  </section>
+
+  <script src="/static/js/upload.js"></script>
+</body>
+</html>
